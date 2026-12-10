@@ -3,12 +3,12 @@
 // Beträge immer in Cent. Buchungen werden nie gelöscht, nur storniert (Ausnahme: leere offene Deckel).
 
 const CATS = [
-  { id: 'bier', name: 'Bier', color: '#d9a63a' },
-  { id: 'wein', name: 'Wein & Spritz', color: '#b03a3a' },
-  { id: 'spir', name: 'Spirituosen', color: '#8a5a2b' },
-  { id: 'gespr', name: 'Gespritzt', color: '#c0783a' },
-  { id: 'afrei', name: 'Alkoholfrei', color: '#3d73b0' },
-  { id: 'heiss', name: 'Heißgetränke', color: '#8a7663' },
+  { id: 'bier', icon: 'beer', name: 'Bier', color: '#d9a63a' },
+  { id: 'wein', icon: 'glass-full', name: 'Wein & Spritz', color: '#b03a3a' },
+  { id: 'spir', icon: 'bottle', name: 'Spirituosen', color: '#8a5a2b' },
+  { id: 'gespr', icon: 'glass', name: 'Gespritzt', color: '#c0783a' },
+  { id: 'afrei', icon: 'droplet', name: 'Alkoholfrei', color: '#3d73b0' },
+  { id: 'heiss', icon: 'coffee', name: 'Heißgetränke', color: '#8a7663' },
 ];
 
 const SEED = [
@@ -95,6 +95,8 @@ async function load() {
 
 // ---------- Helfer ----------
 const $ = s => document.querySelector(s);
+// Icon aus dem eingebauten Tabler-Sprite (index.html), immer neben Text oder mit aria-label
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = c => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
@@ -113,7 +115,7 @@ const debts = () => S.orders.filter(o => o.status === 'debt' && !o.storno);
 const orderTime = o => o.paidAt || o.debtAt || o.createdAt;
 
 function toast(msg) {
-  const t = $('#toast'); t.hidden = true; t.textContent = msg; void t.offsetWidth; t.hidden = false;
+  const t = $('#toast'); t.hidden = true; t.innerHTML = ic('check') + esc(msg); void t.offsetWidth; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2500);
 }
 // Fenster: Auftritt nur beim Öffnen; Neuzeichnen (PIN-Tasten, Bargeld) bleibt ruhig
@@ -186,10 +188,10 @@ A.setup = () => {
 
 function renderOpenDay() {
   $('#app').innerHTML = `<header class="top"><img class="logo" src="logo.png" alt=""><div class="chips"></div>
-    <div class="tools"><button data-a="debtList">Schulden <b>${new Set(debts().map(o => o.name)).size || ''}</b></button><button data-a="chef">Chef</button></div></header>
+    <div class="tools"><button data-a="debtList">${ic('notebook')}Schulden <b>${new Set(debts().map(o => o.name)).size || ''}</b></button><button data-a="chef">${ic('shield-lock')}Chef</button></div></header>
     <div class="center"><img src="logo.png" alt=""><h1>Kasse öffnen</h1>
     <label>Wechselgeld in der Kasse (€)<input id="od-cash" inputmode="decimal" value="${num(S.settings.startCash)}"></label>
-    <button class="pay big" data-a="openDay">Kasse öffnen</button><p class="err" id="od-err"></p></div>`;
+    <button class="pay big" data-a="openDay">${ic('cash')}Kasse öffnen</button><p class="err" id="od-err"></p></div>`;
 }
 A.openDay = () => {
   const cash = parseEuro($('#od-cash').value);
@@ -202,35 +204,35 @@ A.openDay = () => {
 
 function renderPos() {
   const nDebt = new Set(debts().map(o => o.name)).size;
-  const chips = S.shift.staffIds.map(id => `<button class="chip ${S.shift.active === id ? 'on' : ''}" data-a="switchStaff" data-v="${id}">${esc(staffName(id))}</button>`).join('');
+  const chips = S.shift.staffIds.map(id => `<button class="chip ${S.shift.active === id ? 'on' : ''}" data-a="switchStaff" data-v="${id}">${ic('user')}${esc(staffName(id))}</button>`).join('');
   const tiles = S.articles.filter(a => a.active && a.cat === S.cat).map(a =>
     `<button class="tile" style="--c:${catColor(a.cat)}" data-a="add" data-v="${a.id}"><span class="n">${esc(a.name)}</span><span class="s">${esc(a.size)}</span><span class="p">${eur(a.price)}</span></button>`).join('');
   $('#app').innerHTML = `<header class="top"><img class="logo" src="logo.png" alt="">
-    <div class="chips">${chips}<button class="chip add" data-a="login">+ Anmelden</button></div>
-    <div class="tools"><button data-a="debtList">Schulden <b>${nDebt || ''}</b></button><button data-a="history">Verlauf</button>
-    <button data-a="myShift">Schicht</button><button data-a="blindClose">Abschluss</button><button data-a="chef">Chef</button></div></header>
+    <div class="chips">${chips}<button class="chip add" data-a="login">${ic('user-plus')}Anmelden</button></div>
+    <div class="tools"><button data-a="debtList">${ic('notebook')}Schulden <b>${nDebt || ''}</b></button><button data-a="history">${ic('history')}Verlauf</button>
+    <button data-a="myShift">${ic('clock')}Schicht</button><button data-a="blindClose">${ic('lock')}Abschluss</button><button data-a="chef">${ic('shield-lock')}Chef</button></div></header>
     <main class="pos"><section class="left">
       <div class="deckels">${deckelStrip()}</div>
-      <nav class="cats">${CATS.map(c => `<button class="cat ${S.cat === c.id ? 'on' : ''}" style="--c:${c.color}" data-a="cat" data-v="${c.id}">${c.name}</button>`).join('')}</nav>
+      <nav class="cats">${CATS.map(c => `<button class="cat ${S.cat === c.id ? 'on' : ''}" style="--c:${c.color}" data-a="cat" data-v="${c.id}">${ic(c.icon)}${c.name}</button>`).join('')}</nav>
       <div class="tiles">${tiles}</div></section>
     <aside class="order">${renderOrder()}</aside></main>`;
 }
 function renderOrder() {
   const D = S.draft, dk = D.deckelId && S.orders.find(o => o.id === D.deckelId);
   const dis = D.items.length ? '' : 'disabled';
-  const lines = D.items.map((it, i) => `<div class="line"><button class="q" data-a="dec" data-v="${i}">−</button>
+  const lines = D.items.map((it, i) => `<div class="line"><button class="q" data-a="dec" data-v="${i}" aria-label="Eins weniger">${ic('minus')}</button>
     <span>${it.qty}×</span><span class="ln">${esc(it.name)}</span><span>${eur(it.price * it.qty)}</span>
-    <button class="q" data-a="inc" data-v="${i}">+</button></div>`).join('') || '<p class="empty">Getränke antippen</p>';
+    <button class="q" data-a="inc" data-v="${i}" aria-label="Eins mehr">${ic('plus')}</button></div>`).join('') || '<p class="empty">Getränke antippen</p>';
   const head = dk
     ? `<div class="ohead deckel"><span>Deckel <b>${esc(deckelLabel(dk))}</b></span>
-       <span><button class="ghost" data-a="deckelName">${dk.name ? 'Name ändern' : '+ Name'}</button>
-       <button class="ghost" data-a="park">Zurücklegen</button></span></div>`
-    : `<div class="ohead"><span>Neue Bestellung</span>${D.items.length ? '<button class="ghost" data-a="clearDraft">Leeren</button>' : ''}</div>`;
+       <span><button class="ghost" data-a="deckelName">${ic('pencil')}Name</button>
+       <button class="ghost" data-a="park">${ic('arrow-left')}Zurücklegen</button></span></div>`
+    : `<div class="ohead"><span>Neue Bestellung</span>${D.items.length ? `<button class="ghost" data-a="clearDraft" aria-label="Bestellung leeren">${ic('trash')}</button>` : ''}</div>`;
   const btns = dk
-    ? `<button class="pay big" data-a="payBar" ${dis}>Bar bezahlen</button>
-       <div class="row"><button data-a="split" ${dis}>Teilen</button><button data-a="toDebt" ${dis}>Anschreiben</button></div>`
-    : `<div class="row"><button class="pay big" data-a="deckelNew" ${dis}>Neuer Deckel</button><button class="pay big" data-a="payBar" ${dis}>Bar bezahlen</button></div>
-       <div class="row"><button data-a="toStaff" ${dis}>Personal</button><button data-a="toHouse" ${dis}>Aufs Haus</button></div>`;
+    ? `<button class="pay big" data-a="payBar" ${dis}>${ic('cash')}Bar bezahlen</button>
+       <div class="row"><button data-a="split" ${dis}>${ic('receipt')}Teilen</button><button data-a="toDebt" ${dis}>${ic('notebook')}Anschreiben</button></div>`
+    : `<div class="row"><button class="pay big stack" data-a="deckelNew" ${dis}>${ic('file-plus')}Neuer Deckel</button><button class="pay big stack" data-a="payBar" ${dis}>${ic('cash')}Bar bezahlen</button></div>
+       <div class="row"><button data-a="toStaff" ${dis}>${ic('user')}Personal</button><button data-a="toHouse" ${dis}>${ic('gift')}Aufs Haus</button></div>`;
   return `${head}<div class="lines">${lines}</div><div class="sum"><span>Summe</span><b>${eur(total(D.items))}</b></div>${btns}`;
 }
 const redrawOrder = () => { const o = $('.order'); if (o) o.innerHTML = renderOrder(); };
@@ -288,7 +290,7 @@ function drawCash() {
     <div class="given">Gegeben: <b>${M.given ? esc(M.given) + ' €' : 'passend'}</b></div>
     <div class="change ${ch < 0 ? 'neg' : ''}">${ch < 0 ? 'Es fehlen' : 'Rückgeld'}: <b>${eur(Math.abs(ch))}</b></div>
     <div class="quick">${quick.map(v => `<button data-a="cashQuick" data-v="${v}">${v} €</button>`).join('')}</div>
-    <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, ',', 0, '⌫'].map(k => `<button data-a="cashKey" data-v="${k}">${k}</button>`).join('')}</div>
+    <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, ',', 0, '⌫'].map(k => `<button data-a="cashKey" data-v="${k}" ${k === '⌫' ? 'aria-label="Löschen"' : ''}>${k === '⌫' ? ic('backspace') : k}</button>`).join('')}</div>
     <div class="row"><button class="ghost" data-a="closeModal">Abbrechen</button><button class="pay big" data-a="cashDone" ${ch < 0 ? 'disabled' : ''}>Fertig</button></div>`);
 }
 A.cashQuick = v => { M.given = String(v); drawCash(); };
@@ -508,7 +510,7 @@ A.myShift = () => {
     <p>Angemeldet seit <b>${sh ? time(sh.in) : 'unbekannt'}</b>${sh ? ` <span class="muted">(${dauer(Date.now() - sh.in)})</span>` : ''}.</p>
     <p>Heute gebucht: <b>${getraenke(n)}</b>, <b>${eur(sum)}</b>
     <span class="muted">(Kasse geöffnet um ${time(d.openedAt)}, einschließlich offener Deckel)</span>.</p>
-    <div class="row"><button class="ghost" data-a="closeModal">Schließen</button><button class="danger" data-a="logout">Abmelden</button></div>`, 'small');
+    <div class="row"><button class="ghost" data-a="closeModal">Schließen</button><button class="danger" data-a="logout">${ic('logout')}Abmelden</button></div>`, 'small');
 };
 const openShift = (d, id) => (d.shifts || []).filter(x => x.staffId === id && !x.out).pop();
 const dauer = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)} Std. ${m % 60} Min.`; };
@@ -574,11 +576,12 @@ A.chefTab = t => { S.chefTab = t; renderChef(); };
 A.leaveChef = () => { S.view = 'pos'; render(); };
 
 function renderChef() {
-  const tabs = [['abschluss', 'Tagesabschluss'], ['auswertung', 'Auswertung'], ['artikel', 'Getränke'], ['lager', 'Lager'], ['personal', 'Personal'], ['einstellungen', 'Sicherung']];
+  const tabs = [['abschluss', 'Tagesabschluss', 'calculator'], ['auswertung', 'Auswertung', 'chart-bar'], ['artikel', 'Getränke', 'beer'],
+    ['lager', 'Lager', 'package'], ['personal', 'Personal', 'users'], ['einstellungen', 'Sicherung', 'database']];
   const body = { abschluss: chefAbschluss, auswertung: chefAuswertung, artikel: chefArtikel, lager: chefLager, personal: chefPersonal, einstellungen: chefEinstellungen }[S.chefTab]();
   $('#app').innerHTML = `<header class="top"><img class="logo" src="logo.png" alt="">
-    <nav class="tabs">${tabs.map(([id, n]) => `<button class="${S.chefTab === id ? 'on' : ''}" data-a="chefTab" data-v="${id}">${n}</button>`).join('')}</nav>
-    <button class="pay" data-a="leaveChef">Zurück zur Kasse</button></header><div class="chef">${body}</div>`;
+    <nav class="tabs">${tabs.map(([id, n, i]) => `<button class="${S.chefTab === id ? 'on' : ''}" data-a="chefTab" data-v="${id}">${ic(i)}${n}</button>`).join('')}</nav>
+    <button class="pay" data-a="leaveChef">${ic('arrow-left')}Zurück zur Kasse</button></header><div class="chef">${body}</div>`;
   if (S.chefTab === 'abschluss') recount();
 }
 
@@ -606,14 +609,14 @@ function chefAbschluss() {
       ['Soll in der Kasse', eur(soll), 'total']])}</table></div>
     <div class="card count"><h2>Kassensturz</h2>${countTable()}
       <p>Differenz: <span class="diff" id="cnt-diff"></span></p>
-      <button class="pay big" style="width:100%" data-a="closeDay" data-v="chef" ${nOpen ? 'disabled' : ''}>Tag abschließen</button></div></div>
+      <button class="pay big" style="width:100%" data-a="closeDay" data-v="chef" ${nOpen ? 'disabled' : ''}>${ic('lock')}Tag abschließen</button></div></div>
     <div class="grid2"><div class="card"><h3>Umsatz pro Barkeeper</h3>${staffTable(r)}</div><div class="card"><h3>Stornos</h3>${stornoTable(r)}</div></div>
     <div class="card"><h3>Arbeitszeiten</h3>${shiftTable([d])}</div>
     <div class="card"><h3>Verkauft</h3>${artTable(r)}</div>`;
 }
 function openDeckelWarn() {
   const os = openDeckel();
-  return os.length ? `<div class="warn"><span>Noch <b>${os.length} offene Deckel</b> (${os.map(o => esc(deckelLabel(o))).join(', ')}).
+  return os.length ? `<div class="warn">${ic('alert-triangle')}<span style="flex:1">Noch <b>${os.length} offene Deckel</b> (${os.map(o => esc(deckelLabel(o))).join(', ')}).
     Vor dem Abschluss bezahlen oder anschreiben.</span><button data-a="debtAllOpen">Alle anschreiben</button></div>` : '';
 }
 function countTable() {
@@ -630,12 +633,12 @@ A.blindClose = () => {
 function renderBlindClose() {
   const nOpen = openDeckel().length;
   $('#app').innerHTML = `<header class="top"><img class="logo" src="logo.png" alt=""><div class="chips"><h2 style="margin:0">Tagesabschluss</h2></div>
-    <button class="pay" data-a="leaveChef">Zurück zur Kasse</button></header>
+    <button class="pay" data-a="leaveChef">${ic('arrow-left')}Zurück zur Kasse</button></header>
     <div class="chef"><div style="max-width:560px;margin:0 auto">${openDeckelWarn()}
     <div class="card count"><h2>Kasse zählen</h2>
     <p class="muted">Gezählt wird von <b>${esc(staffName(S.shift.active))}</b>. Bitte das ganze Bargeld in der Kasse zählen,
     einschließlich Wechselgeld, und die Anzahl pro Schein und Münze eintragen.</p>${countTable()}
-    <button class="pay big" style="width:100%" data-a="closeDay" ${nOpen ? 'disabled' : ''}>Tag abschließen</button></div></div></div>`;
+    <button class="pay big" style="width:100%" data-a="closeDay" ${nOpen ? 'disabled' : ''}>${ic('lock')}Tag abschließen</button></div></div></div>`;
 }
 
 function counted() {
@@ -763,8 +766,8 @@ function chefLager() {
       <td><input style="width:90px" data-stock="${s.id}" data-f="unit" value="${esc(s.unit)}"></td>
       <td class="r ${s.qty < s.min ? 'err' : ''}"><b style="font-size:20px">${fmtQ(s.qty)}</b></td>
       <td class="r"><input class="price" data-stock="${s.id}" data-f="min" inputmode="decimal" value="${fmtQ(s.min)}"></td>
-      <td><div class="row"><input class="price" id="in-${s.id}" inputmode="decimal" placeholder="+ Menge"><button data-a="stockIn" data-v="${s.id}">Einbuchen</button></div></td>
-      <td><div class="row"><input class="price" id="inv-${s.id}" inputmode="decimal" placeholder="Gezählt"><button data-a="stockInv" data-v="${s.id}">Übernehmen</button></div></td></tr>`).join('')}</table>
+      <td><div class="row"><input class="price" id="in-${s.id}" inputmode="decimal" placeholder="+ Menge"><button data-a="stockIn" data-v="${s.id}">${ic('plus')}Einbuchen</button></div></td>
+      <td><div class="row"><input class="price" id="inv-${s.id}" inputmode="decimal" placeholder="Gezählt"><button data-a="stockInv" data-v="${s.id}">${ic('check')}Übernehmen</button></div></td></tr>`).join('')}</table>
     <div class="row" style="margin-top:12px"><input id="ns-stock" placeholder="Neuer Lagerartikel, z. B. Augustiner Fass">
       <input id="ns-unit" placeholder="Einheit, z. B. Liter"><button data-a="addStock">Hinzufügen</button></div>
     <p class="muted">Verkäufe, Personalgetränke und „Aufs Haus“ werden automatisch abgebucht, Stornos zurückgebucht.
@@ -828,7 +831,7 @@ function chefEinstellungen() {
   return `<div class="grid2"><div class="card"><h3>Sicherung</h3>
     <p>Letzte Sicherung: <b>${lb ? date(lb) + ' ' + time(lb) : 'noch nie'}</b></p>
     <p class="muted">Alle Daten liegen nur auf diesem Gerät. Die Sicherungsdatei regelmäßig an einen sicheren Ort kopieren.</p>
-    <button class="pay" data-a="backup">Sicherung herunterladen</button>
+    <button class="pay" data-a="backup">${ic('download')}Sicherung herunterladen</button>
     <h3 style="margin-top:24px">Sicherung einspielen</h3><p class="muted">Ersetzt alle Daten auf diesem Gerät.</p>
     <input type="file" id="imp-file" accept=".json,application/json"></div>
     <div class="card"><h3>Einstellungen</h3><label>Wechselgeld-Vorschlag beim Öffnen (€)

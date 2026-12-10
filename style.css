@@ -193,3 +193,22 @@ tr.total td { font-weight: 750; border-top: 1px solid var(--line-strong); paddin
   button:active { transform: none; }
   .sheet.enter, #toast { animation: fadeIn 150ms ease-out; }
 }
+
+/* Icons (Tabler, eingebaut): gleiche Strichstärke überall, Farbe vom Text */
+.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.tools button, .tabs button, .chip, .cat { justify-content: flex-start; }
+.line .q .ic, .keypad .ic { width: 22px; height: 22px; }
+button.stack { flex-direction: column; gap: 4px; padding: 12px 8px; }
+button.stack .ic { width: 24px; height: 24px; }
+.tile, .list button, .dk { display: flex; }
+.cat .ic { color: var(--c); }
+.cat.on .ic { color: var(--c); }
+.warn > .ic { color: var(--bad); width: 22px; height: 22px; }
+#toast { display: flex; align-items: center; gap: 8px; }
+#toast[hidden] { display: none; }
+#toast .ic { color: #3f8a4f; stroke-width: 2.5; }
+.tile { align-items: flex-start; justify-content: flex-start; gap: 0; }
+.list button { justify-content: space-between; }
+.ohead .ghost { gap: 6px; }
