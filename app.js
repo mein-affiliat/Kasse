@@ -676,6 +676,7 @@ A.closeDay = who => {
   modal(`<h2>Tag abgeschlossen</h2><p>${chef ? `Umsatz <b>${eur(r.umsatz)}</b>, Differenz <b>${eur(d.diff)}</b>.`
     : `Gezählt: <b>${eur(c.sum)}</b>. Danke.`}</p>
     ${chef ? `<p>Die Sicherungsdatei wird jetzt gespeichert. Bitte an einen sicheren Ort kopieren (z. B. Google Drive oder USB).</p>` : ''}
+    ${chef && canShare() ? `<button style="width:100%;margin-bottom:8px" data-a="shareBackup">${ic('share')}Sicherung teilen</button>` : ''}
     <button class="pay" style="width:100%" data-a="closeModal">OK</button>`, 'small');
   backup();
 };
@@ -831,20 +832,30 @@ function chefEinstellungen() {
   return `<div class="grid2"><div class="card"><h3>Sicherung</h3>
     <p>Letzte Sicherung: <b>${lb ? date(lb) + ' ' + time(lb) : 'noch nie'}</b></p>
     <p class="muted">Alle Daten liegen nur auf diesem Gerät. Die Sicherungsdatei regelmäßig an einen sicheren Ort kopieren.</p>
-    <button class="pay" data-a="backup">${ic('download')}Sicherung herunterladen</button>
+    <div class="row"><button class="pay" data-a="backup">${ic('download')}Sicherung herunterladen</button>${shareBtn()}</div>
     <h3 style="margin-top:24px">Sicherung einspielen</h3><p class="muted">Ersetzt alle Daten auf diesem Gerät.</p>
     <input type="file" id="imp-file" accept=".json,application/json"></div>
     <div class="card"><h3>Einstellungen</h3><label>Wechselgeld-Vorschlag beim Öffnen (€)
     <input id="set-cash" inputmode="decimal" value="${num(S.settings.startCash)}"></label>
     <p class="muted">Gerät: ${esc(S.settings.deviceId)}</p></div></div>`;
 }
-function backup() {
+function backupData() {
   S.settings.lastBackup = Date.now(); save('kv', S.settings);
   const data = { app: 'kipfenberger-kasse', version: 1, exportedAt: Date.now(), settings: S.settings, shift: S.shift,
     articles: S.articles, staff: S.staff, days: S.days, orders: S.orders, stock: S.stock };
-  download(`kipfenberger-sicherung-${dayKey(Date.now())}.json`, JSON.stringify(data), 'application/json');
+  return [`kipfenberger-sicherung-${dayKey(Date.now())}.json`, JSON.stringify(data)];
 }
+function backup() { const [name, text] = backupData(); download(name, text, 'application/json'); }
 A.backup = () => { backup(); renderChef(); };
+// Teilen (WhatsApp, Mail, Drive ...): Knopf nur, wenn das Gerät Dateien teilen kann
+const canShare = () => { try { return !!navigator.canShare?.({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { return false; } };
+const shareBtn = () => canShare() ? `<button data-a="shareBackup">${ic('share')}Sicherung teilen</button>` : '';
+A.shareBackup = async () => {
+  const [name, text] = backupData();
+  try { await navigator.share({ files: [new File([text], name, { type: 'application/json' })], title: 'Kassen-Sicherung' }); }
+  catch (e) { if (e.name !== 'AbortError') toast('Teilen hat nicht geklappt'); }
+  if (S.view === 'chef') renderChef();
+};
 async function importFile(file) {
   if (!file) return;
   let data;
