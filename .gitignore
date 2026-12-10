@@ -1,0 +1,10 @@
+# Nur die App-Dateien veröffentlichen. Alles andere (Plan, Sicherungen, Testserver) bleibt lokal.
+*
+!.gitignore
+!index.html
+!app.js
+!style.css
+!sw.js
+!manifest.json
+!logo.png
+!logo-192.png
