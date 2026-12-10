@@ -674,8 +674,8 @@ A.closeDay = who => {
   S.shift = { id: 'shift', staffIds: [], active: null }; saveShift(); resetDraft();
   S.view = 'pos'; render();
   modal(`<h2>Tag abgeschlossen</h2><p>${chef ? `Umsatz <b>${eur(r.umsatz)}</b>, Differenz <b>${eur(d.diff)}</b>.`
-    : `Gezählt: <b>${eur(c.sum)}</b>. Danke, die Abrechnung sieht der Chef.`}</p>
-    <p>Die Sicherungsdatei wird jetzt gespeichert. Bitte an einen sicheren Ort kopieren (z. B. Google Drive oder USB).</p>
+    : `Gezählt: <b>${eur(c.sum)}</b>. Danke.`}</p>
+    ${chef ? `<p>Die Sicherungsdatei wird jetzt gespeichert. Bitte an einen sicheren Ort kopieren (z. B. Google Drive oder USB).</p>` : ''}
     <button class="pay" style="width:100%" data-a="closeModal">OK</button>`, 'small');
   backup();
 };
