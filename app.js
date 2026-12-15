@@ -212,7 +212,7 @@ function renderPos() {
     <div class="tools"><button data-a="debtList">${ic('notebook')}Schulden <b>${nDebt || ''}</b></button><button data-a="history">${ic('history')}Verlauf</button>
     <button data-a="myShift">${ic('clock')}Schicht</button><button data-a="blindClose">${ic('lock')}Abschluss</button><button data-a="chef">${ic('shield-lock')}Chef</button></div></header>
     <main class="pos"><section class="left">
-      <div class="deckels">${deckelStrip()}</div>
+      <div class="deckels ${openDeckel().length ? '' : 'none'}">${deckelStrip()}</div>
       <nav class="cats">${CATS.map(c => `<button class="cat ${S.cat === c.id ? 'on' : ''}" style="--c:${c.color}" data-a="cat" data-v="${c.id}">${ic(c.icon)}${c.name}</button>`).join('')}</nav>
       <div class="tiles">${tiles}</div></section>
     <aside class="order">${renderOrder()}</aside></main>`;
@@ -221,7 +221,7 @@ function renderOrder() {
   const D = S.draft, dk = D.deckelId && S.orders.find(o => o.id === D.deckelId);
   const dis = D.items.length ? '' : 'disabled';
   const lines = D.items.map((it, i) => `<div class="line"><button class="q" data-a="dec" data-v="${i}" aria-label="Eins weniger">${ic('minus')}</button>
-    <span>${it.qty}×</span><span class="ln">${esc(it.name)}</span><span>${eur(it.price * it.qty)}</span>
+    <span class="qty">${it.qty}×</span><span class="ln">${esc(it.name)}</span><span>${eur(it.price * it.qty)}</span>
     <button class="q" data-a="inc" data-v="${i}" aria-label="Eins mehr">${ic('plus')}</button></div>`).join('') || '<p class="empty">Getränke antippen</p>';
   const head = dk
     ? `<div class="ohead deckel"><span>Deckel <b>${esc(deckelLabel(dk))}</b></span>

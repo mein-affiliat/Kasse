@@ -1,5 +1,5 @@
 // Offline: liefert die App aus dem Zwischenspeicher und holt Updates im Hintergrund.
-const CACHE = 'kasse-v11';
+const CACHE = 'kasse-v12';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'logo.png', 'logo-192.png'];
 
 self.addEventListener('install', e => {
